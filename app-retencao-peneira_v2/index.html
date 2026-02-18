@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b3d2e" />
+  <title>Retenção de Peneira • Offline</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="dot"></div>
+      <div>
+        <h1>Retenção de Peneira</h1>
+        <p class="sub">PWA offline • Histórico • Exportação CSV/JSON</p>
+      </div>
+    </div>
+    <div class="status">
+      <span id="netStatus" class="pill">…</span>
+      <span id="dbStatus" class="pill">DB: …</span>
+    </div>
+  </header>
+
+  <main>
+    <nav class="tabs">
+      <button class="tab active" data-tab="peneira">Teste de peneira</button>
+      <button class="tab" data-tab="pms">PMS & Sacaria</button>
+      <button class="tab" data-tab="historico">Histórico</button>
+    </nav>
+
+    <!-- PENEIRA -->
+    <section class="card tabpane" id="tab-peneira">
+      <h2>Novo teste (retenção)</h2>
+
+      <div class="grid">
+        <label>Data/Hora
+          <input id="dt" type="datetime-local" />
+        </label>
+        <label>Lote
+          <input id="lote" type="text" placeholder="Ex.: L-2026-02" />
+        </label>
+        <label>Cultivar
+          <input id="cultivar" type="text" placeholder="Ex.: 58i60" />
+        </label>
+        <label>Umidade (%)
+          <input id="umidade" type="number" step="0.1" inputmode="decimal" placeholder="Ex.: 12.5" />
+        </label>
+      </div>
+
+      <div class="grid">
+        <label>Peso da amostra (g)
+          <input id="amostraTotal" type="number" step="0.1" inputmode="decimal" placeholder="Ex.: 1000" />
+        </label>
+        <label>Peneira 7,5 (g)
+          <input class="sieve" data-sieve="7.50" type="number" step="0.1" inputmode="decimal" placeholder="0" />
+        </label>
+        <label>Peneira 7,25 (g)
+          <input class="sieve" data-sieve="7.25" type="number" step="0.1" inputmode="decimal" placeholder="0" />
+        </label>
+
+        <label>Peneira 7,0 (g)
+          <input class="sieve" data-sieve="7.00" type="number" step="0.1" inputmode="decimal" placeholder="0" />
+        </label>
+        <label>Peneira 6,75 (g)
+          <input class="sieve" data-sieve="6.75" type="number" step="0.1" inputmode="decimal" placeholder="0" />
+        </label>
+        <label>Peneira 6,5 (g)
+          <input class="sieve" data-sieve="6.50" type="number" step="0.1" inputmode="decimal" placeholder="0" />
+        </label>
+
+        <label>Peneira 6,25 (g)
+          <input class="sieve" data-sieve="6.25" type="number" step="0.1" inputmode="decimal" placeholder="0" />
+        </label>
+        <label>Peneira 6,0 (g)
+          <input class="sieve" data-sieve="6.00" type="number" step="0.1" inputmode="decimal" placeholder="0" />
+        </label>
+        <label>Peneira 5,75 (g)
+          <input class="sieve" data-sieve="5.75" type="number" step="0.1" inputmode="decimal" placeholder="0" />
+        </label>
+
+        <label>Peneira 5,5 (g)
+          <input class="sieve" data-sieve="5.50" type="number" step="0.1" inputmode="decimal" placeholder="0" />
+        </label>
+        <label>Peneira 5,25 (g)
+          <input class="sieve" data-sieve="5.25" type="number" step="0.1" inputmode="decimal" placeholder="0" />
+        </label>
+        <label>Peneira 5,0 (g)
+          <input class="sieve" data-sieve="5.00" type="number" step="0.1" inputmode="decimal" placeholder="0" />
+        </label>
+
+        <label>Fundo / Pan (g)
+          <input class="sieve" data-sieve="pan" type="number" step="0.1" inputmode="decimal" placeholder="0" />
+        </label>
+      </div>
+
+      <div class="row">
+        <div class="kpi">
+          <div class="kpiTitle">Total amostra (g)</div>
+          <div class="kpiValue" id="totalAmostra">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpiTitle">Peneira predominante</div>
+          <div class="kpiValue" id="predominante">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpiTitle">% acima de 6,0</div>
+          <div class="kpiValue" id="acima6">—</div>
+        </div>
+      </div>
+
+      <div class="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Peneira</th>
+              <th>Retido (g)</th>
+              <th>Retido (%)</th>
+              <th>Acumulado (%)</th>
+            </tr>
+          </thead>
+          <tbody id="tblPeneira"></tbody>
+        </table>
+      </div>
+
+      <div class="actions">
+        <button id="btnSalvarPeneira" class="btn primary">💾 Salvar teste</button>
+        <button id="btnLimparPeneira" class="btn ghost">Limpar</button>
+      </div>
+
+      <p class="hint">
+        Dica: você pode lançar os pesos direto do campo. O app calcula % por peneira, acumulado e a predominante.
+      </p>
+    </section>
+
+    <!-- PMS -->
+    <section class="card tabpane hidden" id="tab-pms">
+      <h2>PMS (mesma lógica do seu Excel)</h2>
+
+      <div class="grid">
+        <label>Umidade atual (%)
+          <input id="pmsUmidade" type="number" step="0.1" inputmode="decimal" placeholder="Ex.: 12.5" />
+        </label>
+        <label>Umidade alvo (%)
+          <input id="pmsAlvo" type="number" step="0.1" inputmode="decimal" value="13" />
+        </label>
+        <label>Limite CV (ex.: 0,04 = 4%)
+          <input id="pmsLimite" type="number" step="0.001" inputmode="decimal" value="0.04" />
+        </label>
+      </div>
+
+      <h3>8 repetições (100 sementes) — Peso (g)</h3>
+      <div class="grid reps" id="reps8"></div>
+
+      <div class="row">
+        <div class="kpi">
+          <div class="kpiTitle">Média (g)</div>
+          <div class="kpiValue" id="pmsMedia">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpiTitle">Variância (g²)</div>
+          <div class="kpiValue" id="pmsVar">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpiTitle">CV</div>
+          <div class="kpiValue" id="pmsCv">—</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="kpi">
+          <div class="kpiTitle">PMS (g) (se CV &lt; limite)</div>
+          <div class="kpiValue" id="pms">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpiTitle">PMS corrigido p/ alvo (g)</div>
+          <div class="kpiValue" id="pmsCorr">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpiTitle">Status</div>
+          <div class="kpiValue" id="pmsStatus">—</div>
+        </div>
+      </div>
+
+      <h3>Sacaria / Big-bag (+0,2%)</h3>
+      <div class="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Embalagem</th>
+              <th>Sementes</th>
+              <th>Peso (kg) na umidade atual</th>
+              <th>Umidade</th>
+              <th>Peso (kg) corrigido (alvo)</th>
+              <th>Umidade</th>
+            </tr>
+          </thead>
+          <tbody id="tblSacos"></tbody>
+        </table>
+      </div>
+
+      <p class="hint">
+        Observação: igual ao Excel — peso(kg)=PMS(g)×0,2 para 200.000 sementes e PMS(g)×5 para 5.000.000 sementes, com acréscimo de 0,2%.
+      </p>
+    </section>
+
+    <!-- HISTÓRICO -->
+    <section class="card tabpane hidden" id="tab-historico">
+      <div class="row">
+        <h2>Histórico</h2>
+        <div class="rowActions">
+          <button id="btnExportCsv" class="btn">⬇️ Exportar CSV</button>
+          <button id="btnBackup" class="btn">⬇️ Backup JSON</button>
+          <label class="btn ghost">⬆️ Importar JSON
+            <input id="importInput" type="file" accept="application/json" hidden />
+          </label>
+          <button id="btnWipe" class="btn danger">🗑️ Apagar tudo</button>
+        </div>
+      </div>
+
+      <div class="filters">
+        <input id="search" type="search" placeholder="Buscar por lote, cultivar…" />
+      </div>
+
+      <div id="list" class="list"></div>
+    </section>
+
+  </main>
+
+  <footer>
+    <small>Abra 1x com internet para cachear. Depois funciona offline.</small>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
